@@ -91,7 +91,7 @@ export default function Home() {
             (() => {
               const weatherTip = getWeatherTip(
                 weatherData.weather[0].id,
-                weatherData.main.temp,
+                Math.round(weatherData.main.temp),
                 weatherData.wind.speed,
               );
 
