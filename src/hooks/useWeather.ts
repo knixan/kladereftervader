@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { getCookie, setCookie } from "cookies-next";
 import { WeatherData, ForecastData, ForecastItem } from "@/types/weather.d";
+import { getTemperatureTip } from "@/lib/temperatureTips";
 
 const API_KEY = process.env.NEXT_PUBLIC_OPENWEATHER_API_KEY;
 const API_URL = "https://api.openweathermap.org/data/2.5";
@@ -183,106 +184,7 @@ const getWeatherTip = (
   }
 
   // TEMPERATURBASERADE RÅD
-  if (temperature <= -3)
-    return {
-      text: "Superkallt! Ta på tjock vinterjacka, termobyxor, mössa, halsduk och vantar.",
-      imagePath: "/klader/superkallt.png",
-      color: "#2563eb",
-      clothes: [
-        "tshirt",
-        "hoodie",
-        "jacka",
-        "langkalsonger",
-        "termobyxor",
-        "halsduk",
-        "mossa",
-        "vantar",
-        "strumpor",
-        "vinterskor",
-      ],
-    };
-
-  if (temperature <= 4)
-    return {
-      text: "Kallt ute. Ta på vinterjacka, termobyxor, mössa, halsduk och vantar.",
-      imagePath: "/klader/kallt.png",
-      color: "#60a5fa",
-      clothes: [
-        "tshirt",
-        "hoodie",
-        "jacka",
-        "termobyxor",
-        "halsduk",
-        "mossa",
-        "vantar",
-        "strumpor",
-        "vinterskor",
-      ],
-    };
-
-  if (temperature <= 10)
-    return {
-      text: "Lite kallt. Ta på jacka, byxor, mössa och tunna vantar.",
-      imagePath: "/klader/kyligt.png",
-      color: "#0d9488",
-      clothes: [
-        "tshirt",
-        "hoodie",
-        "jacka",
-        "byxor",
-        "mossa",
-        "tunnavantar",
-        "strumpor",
-        "skor",
-      ],
-    };
-
-  if (temperature <= 14)
-    return {
-      text: "Svalt ute. Ta på en tröja och vanliga byxor.",
-      imagePath: "/klader/svalt.png",
-      color: "#16a34a",
-      clothes: ["tshirt", "jacka", "byxor", "strumpor", "skor"],
-    };
-
-  if (temperature <= 18)
-    return {
-      text: "Milt ute. En tunn jacka och vanliga kläder räcker.",
-      imagePath: "/klader/milt.png",
-      color: "#22c55e",
-      clothes: ["tshirt", "hoodie", "byxor", "strumpor", "skor"],
-    };
-
-  if (temperature <= 21)
-    return {
-      text: "Skönt ute. Du kan ha t-shirt och vanliga byxor.",
-      imagePath: "/klader/jummet.png",
-      color: "#facc15",
-      clothes: ["tshirt", "byxor", "strumpor", "skor"],
-    };
-
-  if (temperature <= 24)
-    return {
-      text: "Varmt ute. Ta på t-shirt och shorts. Drick vatten.",
-      imagePath: "/klader/varmt.png",
-      color: "#ea580c",
-      clothes: ["tshirt", "shorts", "vatten", "strumpor", "skor"],
-    };
-
-  return {
-    text: "Mycket varmt! Ta på sommarkläder. Kom ihåg solkräm och vatten.",
-    imagePath: "/klader/supervarmt.png",
-    color: "#dc2626",
-    clothes: [
-      "tshirt",
-      "linne",
-      "shorts",
-      "tofflor",
-      "keps",
-      "vatten",
-      "solkram",
-    ],
-  };
+  return getTemperatureTip(temperature);
 };
 
 export default function useWeather() {

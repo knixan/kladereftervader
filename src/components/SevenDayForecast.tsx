@@ -1,52 +1,10 @@
 import Image from "next/image";
 import type { ForecastItem } from "@/types/weather.d";
+import { getTemperatureTip } from "@/lib/temperatureTips";
 
 interface SevenDayProps {
   items: ForecastItem[];
   iconUrlBase: string;
-}
-
-function getForecastClothes(temp: number) {
-  if (temp <= -3)
-    return {
-      image: "/klader/superkallt.png",
-      color: "#2563eb",
-    };
-
-  if (temp <= 4)
-    return {
-      image: "/klader/kallt.png",
-      color: "#60a5fa",
-    };
-
-  if (temp <= 10)
-    return {
-      image: "/klader/kyligt.png",
-      color: "#0d9488",
-    };
-
-  if (temp <= 16)
-    return {
-      image: "/klader/svalt.png",
-      color: "#16a34a",
-    };
-
-  if (temp <= 18)
-    return {
-      image: "/klader/jummet.png",
-      color: "#facc15",
-    };
-
-  if (temp <= 22)
-    return {
-      image: "/klader/varmt.png",
-      color: "#ea580c",
-    };
-
-  return {
-    image: "/klader/supervarmt.png",
-    color: "#dc2626",
-  };
 }
 
 export default function SevenDayForecast({
@@ -60,7 +18,7 @@ export default function SevenDayForecast({
       </h3>
       <div className="grid grid-cols-2 gap-4">
         {items.map((item) => {
-          const clothes = getForecastClothes(Math.round(item.main.temp));
+          const clothes = getTemperatureTip(item.main.temp);
 
           return (
             <div
@@ -81,7 +39,7 @@ export default function SevenDayForecast({
                 className="mx-auto"
               />
               <Image
-                src={clothes.image}
+                src={clothes.imagePath}
                 alt="Klädtips"
                 width={250}
                 height={350}
