@@ -1,7 +1,7 @@
 // src\components\Forecast.tsx
 import Image from "next/image";
 import type { ForecastItem } from "@/types/weather.d";
-import { getTemperatureTip } from "@/lib/temperatureTips";
+import { getWeatherTip } from "@/lib/weatherTip";
 
 interface ForecastProps {
   items: ForecastItem[];
@@ -21,7 +21,12 @@ export default function Forecast({ items, iconUrlBase }: ForecastProps) {
 
       <div className="grid grid-cols-2 gap-4">
         {items.map((item) => {
-          const clothes = getTemperatureTip(item.main.temp);
+          // Samma regel som huvudkortet: väderkod, temperatur och vind.
+          const clothes = getWeatherTip(
+            item.weather[0].id,
+            item.main.temp,
+            item.wind.speed,
+          );
 
           return (
             <div

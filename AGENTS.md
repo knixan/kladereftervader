@@ -24,7 +24,8 @@ Appen har inga konton, ingen databas och ingen egen backend. Den körs som webb 
 ```
 src/app/                 Next-filer: page.tsx (startsidan), om/, integritetspolicy/, layout, manifest, robots, sitemap
 src/components/          appens komponenter (PascalCase-filer: WeatherCard.tsx, ClothIcon.tsx, Forecast.tsx …)
-src/hooks/useWeather.ts  hämtar väder från OpenWeather, sparar senaste plats, och innehåller getWeatherTip
+src/hooks/useWeather.ts  hämtar väder från OpenWeather och sparar senaste plats
+src/lib/weatherTip.ts    getWeatherTip (väderkod + temp + vind → råd) och WEATHER_GUIDE (alla råd, för /om)
 src/lib/temperatureTips.ts  temperaturgränserna → text, bild, färg och kläder (en sanningskälla)
 src/types/weather.d.ts   typer för OpenWeathers svar
 src/sw.ts                service worker (Serwist), avstängd i dev
@@ -34,8 +35,8 @@ public/icons/            klädikoner som inte finns i react-icons (halsduk, gumm
 
 ### Gör så här
 
-- **Klädregler är rena funktioner.** Logik som väljer råd utifrån väder (`getWeatherTip`, `getTemperatureTip`) ska inte röra React, `fetch`, `localStorage` eller `Date.now()` – den tar in värden och returnerar ett råd. Då går den att testa. `getWeatherTip` ligger i dag i `useWeather.ts`; flytta den till `src/lib/` när ett kort ändå rör den.
-- **En sanningskälla för gränserna.** Temperaturgränser, texter, bilder och klädlistor finns bara i `TEMPERATURE_BRACKETS` (`src/lib/temperatureTips.ts`) och i väderblocken i `getWeatherTip`. Kopiera aldrig en gräns eller en text till en komponent.
+- **Klädregler är rena funktioner.** Logik som väljer råd utifrån väder (`getWeatherTip`, `getTemperatureTip`) ska inte röra React, `fetch`, `localStorage` eller `Date.now()` – den tar in värden och returnerar ett råd. Då går den att testa. Huvudkortet, prognosen och `/om` använder alla `getWeatherTip` (`src/lib/weatherTip.ts`).
+- **En sanningskälla för gränserna.** Temperaturgränser, texter, bilder och klädlistor finns bara i `TEMPERATURE_BRACKETS` (`src/lib/temperatureTips.ts`) och i väderblocken i `getWeatherTip` (`src/lib/weatherTip.ts`). Kopiera aldrig en gräns eller en text till en komponent.
 - **Varje klädnyckel måste finnas i `ClothIcon`.** En nyckel i `clothes` som saknas i `switch`-satsen i `src/components/ClothIcon.tsx` visar ingenting, utan fel. Ny nyckel → ny `case` med svensk `title`/`alt`.
 - **Hämtning från OpenWeather** sker i `useWeather.ts`. Lägg nya anrop där (eller i en funktion i `src/lib/` som hooken anropar), inte i komponenter. Sökord i en URL kodas med `encodeURIComponent`.
 - **Komponenter** ligger i `src/components/` som en fil per komponent, PascalCase-filnamn och `export default`, som de som finns. I `src/app/` bara Next:s egna filer. En sida är tunn.
@@ -86,16 +87,16 @@ Versionerna är nyare än det du lärt dig. Slå upp i dokumentationen innan du 
 - **`llms.txt` är en innehållsförteckning.** Hämta den, hitta rätt sida och hämta bara den. Hämta aldrig `llms-full.txt`.
 - **Kolla versionen.** Stämmer dokumentationen inte med tabellen, leta efter en versionerad sida eller säg till.
 
-| Bibliotek    | Version | Dokumentation                                                                                                                                                                        |
-| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Next.js      | 16.1    | https://nextjs.org/docs/llms.txt (App Router)                                                                                                                                        |
-| React        | 19.2    | https://react.dev/llms.txt                                                                                                                                                           |
-| Tailwind CSS | 4       | https://tailwindcss.com/docs (ingen llms.txt)                                                                                                                                        |
-| OpenWeather  | 2.5     | https://openweathermap.org/current · https://openweathermap.org/forecast5 · väderkoder: https://openweathermap.org/weather-conditions                                                  |
-| Serwist      | 9       | https://serwist.pages.dev/docs/next                                                                                                                                                  |
-| react-icons  | 5       | https://react-icons.github.io/react-icons/                                                                                                                                           |
-| cookies-next | 6       | https://github.com/andreizanik/cookies-next                                                                                                                                          |
-| WCAG         | 2.2     | https://www.w3.org/WAI/WCAG22/quickref/                                                                                                                                              |
+| Bibliotek    | Version | Dokumentation                                                                                                                         |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js      | 16.1    | https://nextjs.org/docs/llms.txt (App Router)                                                                                         |
+| React        | 19.2    | https://react.dev/llms.txt                                                                                                            |
+| Tailwind CSS | 4       | https://tailwindcss.com/docs (ingen llms.txt)                                                                                         |
+| OpenWeather  | 2.5     | https://openweathermap.org/current · https://openweathermap.org/forecast5 · väderkoder: https://openweathermap.org/weather-conditions |
+| Serwist      | 9       | https://serwist.pages.dev/docs/next                                                                                                   |
+| react-icons  | 5       | https://react-icons.github.io/react-icons/                                                                                            |
+| cookies-next | 6       | https://github.com/andreizanik/cookies-next                                                                                           |
+| WCAG         | 2.2     | https://www.w3.org/WAI/WCAG22/quickref/                                                                                               |
 
 ## Kommandon
 
@@ -162,12 +163,12 @@ GitHub Project 25 (`knixan`, "Klader efter vader"), vyn _Kanban_: https://github
 - Flytta inte kort, skapa inte kort och stäng inte issues utan att användaren har bett om kanban-uppdatering eller att det ingår i uppgiften. Säg vilka kort du har ändrat.
 - `/kanban` (`.claude/skills/kanban`) visar tavlan och hjälper till att flytta och skapa kort.
 
-| Vad         | ID                                                                                                               |
-| ----------- | ---------------------------------------------------------------------------------------------------------------- |
-| Projekt     | `PVT_kwHODHG13M4BtYi1`                                                                                           |
-| Status      | `PVTSSF_lAHODHG13M4BtYi1zhriR9c` – Backlog `f75ad846`, Later `61e4505c`, In progress `47fc9ee4`, Done `98236657` |
-| Priority    | `PVTSSF_lAHODHG13M4BtYi1zhriSDs` – P0 `79628723`, P1 `0a877460`, P2 `da944a9c`                                   |
-| Size        | `PVTSSF_lAHODHG13M4BtYi1zhriSDw` – XS `6c6483d2`, S `f784b110`, M `7515a9f1`, L `817d0097`, XL `db339eb2`         |
+| Vad      | ID                                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------------------- |
+| Projekt  | `PVT_kwHODHG13M4BtYi1`                                                                                           |
+| Status   | `PVTSSF_lAHODHG13M4BtYi1zhriR9c` – Backlog `f75ad846`, Later `61e4505c`, In progress `47fc9ee4`, Done `98236657` |
+| Priority | `PVTSSF_lAHODHG13M4BtYi1zhriSDs` – P0 `79628723`, P1 `0a877460`, P2 `da944a9c`                                   |
+| Size     | `PVTSSF_lAHODHG13M4BtYi1zhriSDw` – XS `6c6483d2`, S `f784b110`, M `7515a9f1`, L `817d0097`, XL `db339eb2`        |
 
 ```bash
 # Lista korten (id = PVTI_… används för att byta status)

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ForecastItem } from "@/types/weather.d";
-import { getTemperatureTip } from "@/lib/temperatureTips";
+import { getWeatherTip } from "@/lib/weatherTip";
 
 interface SevenDayProps {
   items: ForecastItem[];
@@ -18,7 +18,12 @@ export default function SevenDayForecast({
       </h3>
       <div className="grid grid-cols-2 gap-4">
         {items.map((item) => {
-          const clothes = getTemperatureTip(item.main.temp);
+          // Samma regel som huvudkortet: väderkod, temperatur och vind.
+          const clothes = getWeatherTip(
+            item.weather[0].id,
+            item.main.temp,
+            item.wind.speed,
+          );
 
           return (
             <div

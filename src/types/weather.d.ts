@@ -44,10 +44,3 @@ export interface ForecastItem {
 export interface ForecastData {
   list: ForecastItem[];
 }
-
-export interface WeatherTip {
-  text: string;
-  imagePath: string;
-}
-
-declare module "*.css";

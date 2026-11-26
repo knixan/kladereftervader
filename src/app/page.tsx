@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import useWeather from "@/hooks/useWeather";
+import { getWeatherTip } from "@/lib/weatherTip";
 import Header from "@/components/Header";
 import SearchInput from "@/components/SearchInput";
 import LocationButton from "@/components/LocationButton";
@@ -19,7 +20,6 @@ export default function Home() {
     error,
     fetchWeatherData,
     getWeatherByLocation,
-    getWeatherTip,
     getFilteredForecast,
     getSevenDayForecast,
     API_ICON_URL,
@@ -91,7 +91,7 @@ export default function Home() {
             (() => {
               const weatherTip = getWeatherTip(
                 weatherData.weather[0].id,
-                Math.round(weatherData.main.temp),
+                weatherData.main.temp,
                 weatherData.wind.speed,
               );
 

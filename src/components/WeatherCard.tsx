@@ -1,16 +1,12 @@
 import { WeatherData } from "@/types/weather.d";
 import Image from "next/image";
 import ClothIcon from "@/components/ClothIcon";
+import type { WeatherTip } from "@/lib/weatherTip";
 
 interface WeatherCardProps {
   weatherData: WeatherData;
   iconUrl: string;
-  weatherTip: {
-    text: string;
-    imagePath: string;
-    color: string;
-    clothes: string[];
-  };
+  weatherTip: WeatherTip;
 }
 
 export default function WeatherCard({
